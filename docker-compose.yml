@@ -1,0 +1,46 @@
+# ---------------------------------------------------------------------------
+# Airport Investment Agent - one-command stack.
+#
+#   docker compose up --build
+#
+# Then open http://localhost:3000.
+#
+# The root .env is loaded optionally (required: false), so the stack works both
+# with an API key (Gemini / OpenAI / Anthropic) and with zero configuration
+# (offline MockLLMClient). SQLite lives in a named volume so it survives
+# rebuilds.
+# ---------------------------------------------------------------------------
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Persist the seeded SQLite database inside the named volume.
+      DATABASE_PATH: /app/data/aviation.db
+    volumes:
+      - aviation-data:/app/data
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/health').status==200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  aviation-data:

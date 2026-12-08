@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+**/.mypy_cache/
+.ruff_cache/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Database (regenerate with seed_data.py)
+*.db
+backend/data/*.db
+
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+# Generated TypeScript build artifacts (never commit these)
+frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+# Temporary scratch notes
+instrunctions.md
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
